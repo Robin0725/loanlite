@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoanLite — Free Loan & Mortgage Payment Calculator with Amortization Schedule.</title>
+<meta name="description" content="Free online loan and mortgage calculator. Monthly payment, total interest, full amortization schedule and extra-payment savings — all in your browser, no upload.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f5f7fb;--panel:#ffffff;--border:#dee4f0;--text:#1a2235;--muted:#69748e;--accent:#16a34a;--green:#16a34a}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;line-height:1.55}
+header{position:sticky;top:0;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);z-index:50}
+.hwrap{max-width:1000px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:800;font-size:19px;color:var(--text);text-decoration:none}
+.logo span{color:var(--accent)}
+.pill{font-size:12px;font-weight:600;color:var(--accent);background:#e8f7ee;border:1px solid #c9ecd6;padding:4px 10px;border-radius:99px}
+.hero{text-align:center;padding:36px 20px 8px;max-width:800px;margin:0 auto}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.2;letter-spacing:-.5px}
+.hero p{color:var(--muted);margin-top:10px;font-size:16px}
+.wrap{max-width:1000px;margin:24px auto;padding:0 16px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;box-shadow:0 6px 24px rgba(20,30,60,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input,.field select{width:100%;padding:11px 13px;border:1px solid var(--border);border-radius:10px;font-size:15px;color:var(--text);font-family:inherit;background:#fff}
+.field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(22,163,74,.12)}
+.termrow{display:flex;gap:8px}
+.termrow input{flex:1}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.seg button{padding:11px 13px;border:0;background:#fff;cursor:pointer;font-size:13px;color:var(--muted);font-family:inherit}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.seg button:not(.on):hover{color:var(--accent)}
+.err{color:#dc2626;font-size:13px;margin-top:10px;min-height:18px}
+.bigcard{margin-top:14px;padding:24px;background:linear-gradient(135deg,#e8f7ee,#f2fbf5);border:1px solid #c9ecd6;border-radius:14px;text-align:center}
+.bignum{font-size:clamp(34px,6vw,50px);font-weight:800;color:var(--accent);line-height:1.1}
+.biglabel{font-size:15px;color:var(--muted);margin-top:4px}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:18px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:17px}
+.stat span{font-size:12.5px;color:var(--muted)}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin-top:18px;border:1px solid var(--border)}
+.bar .p{background:var(--accent)}
+.bar .i{background:#f59e0b}
+.legend{display:flex;gap:18px;justify-content:center;margin-top:10px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.extra{margin-top:16px;padding:18px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;display:none}
+.extra h3{font-size:15px;margin-bottom:8px}
+.extra b{color:#b45309}
+details.amort{margin-top:18px;border:1px solid var(--border);border-radius:12px;background:#fff}
+details.amort>summary{padding:14px 18px;font-weight:700;cursor:pointer;font-size:15px}
+.amortbody{padding:0 14px 14px}
+details.yr{border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+details.yr>summary{padding:10px 14px;cursor:pointer;font-size:14px;font-weight:600;background:#f8faf9;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+details.yr>summary span{color:var(--muted);font-weight:500;font-size:13px}
+.sched{width:100%;border-collapse:collapse;font-size:13px}
+.sched th{text-align:right;padding:7px 10px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--border)}
+.sched th:first-child{text-align:left}
+.sched td{text-align:right;padding:6px 10px;border-bottom:1px solid #eef1f7}
+.sched td:first-child{text-align:left;color:var(--muted)}
+.sched tr:last-child td{border-bottom:none}
+.btn{padding:9px 16px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:var(--text);font-family:inherit;transition:all .15s}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn.primary:hover{background:#13863d;color:#fff}
+.copyrow{text-align:center;margin-top:16px}
+h2{font-size:20px;margin:30px 0 12px}
+.faq details{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+.faq summary{font-weight:600;cursor:pointer;font-size:15px}
+.faq p{color:var(--muted);margin-top:8px;font-size:14px}
+footer{border-top:1px solid var(--border);margin-top:50px;padding:30px 20px 40px;text-align:center}
+.flinks{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;max-width:840px;margin:12px auto 0}
+.flinks a{color:var(--muted);font-size:13px;text-decoration:none}
+.flinks a:hover{color:var(--accent);text-decoration:underline}
+.fnote{color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:560px){.sched th:nth-child(2),.sched td:nth-child(2){display:none}}
+</style>
+</head>
+<body>
+<header><div class="hwrap"><a class="logo" href="./">Loan<span>Lite</span></a><span class="pill">100% free · no signup</span></div></header>
+
+<section class="hero">
+<h1>Loan &amp; Mortgage Payment Calculator</h1>
+<p>Get your monthly payment, total interest and full amortization schedule — and see how much an extra monthly payment saves. Free, instant, in your browser.</p>
+</section>
+
+<main class="wrap">
+<div class="card">
+<div class="grid">
+<div class="field"><label for="cur">Currency</label>
+<select id="cur">
+<option value="$">$ — Dollar (US)</option><option value="€">€ — Euro</option><option value="£">£ — Pound</option>
+<option value="¥">¥ — Yen / Yuan</option><option value="₹">₹ — Rupee</option><option value="A$">A$ — Dollar (AU)</option>
+<option value="C$">C$ — Dollar (CA)</option><option value="CHF ">CHF — Franc</option>
+</select></div>
+<div class="field"><label for="amount">Loan amount / home price</label><input type="number" id="amount" value="300000" min="0" step="1000"></div>
+<div class="field"><label for="dp">Down payment % (optional)</label><input type="number" id="dp" value="0" min="0" max="100" step="1"></div>
+<div class="field"><label for="rate">Annual interest rate %</label><input type="number" id="rate" value="6.5" min="0" max="100" step="0.05"></div>
+<div class="field"><label for="term">Loan term</label>
+<div class="termrow">
+<input type="number" id="term" value="30" min="1" step="1">
+<span class="seg"><button type="button" id="tYears" class="on">Years</button><button type="button" id="tMonths">Months</button></span>
+</div></div>
+<div class="field"><label for="extra">Extra monthly payment (optional)</label><input type="number" id="extra" value="0" min="0" step="10"></div>
+</div>
+<div class="err" id="errMsg"></div>
+
+<div id="results" style="display:none">
+<div class="bigcard">
+<div class="bignum" id="payBig">—</div>
+<div class="biglabel">monthly payment</div>
+<div class="statgrid">
+<div class="stat"><b id="stPrincipal">—</b><span>amount financed</span></div>
+<div class="stat"><b id="stInterest">—</b><span>total interest</span></div>
+<div class="stat"><b id="stTotal">—</b><span>total paid</span></div>
+<div class="stat"><b id="stMonths">—</b><span>number of payments</span></div>
+</div>
+<div class="bar" aria-hidden="true"><div class="p" id="barP"></div><div class="i" id="barI"></div></div>
+<div class="legend">
+<span><span class="dot" style="background:var(--accent)"></span>Principal <b id="legP"></b></span>
+<span><span class="dot" style="background:#f59e0b"></span>Interest <b id="legI"></b></span>
+</div>
+</div>
+
+<div class="extra" id="extraCard">
+<h3>💡 With your extra payment</h3>
+<div id="extraText"></div>
+</div>
+
+<details class="amort" id="amortBox">
+<summary>Show full amortization schedule (month by month)</summary>
+<div class="amortbody" id="amortBody"></div>
+</details>
+
+<div class="copyrow"><button class="btn primary" id="copyBtn">Copy summary</button></div>
+</div>
+</div>
+
+<section class="faq" style="margin-top:40px">
+<h2>Frequently asked questions</h2>
+<details><summary>How is my monthly mortgage payment calculated?</summary><p>LoanLite uses the standard amortization formula: M = P × r ÷ (1 − (1+r)⁻ⁿ), where P is the amount financed, r the monthly interest rate and n the number of monthly payments. This is the same fixed-payment method banks use for mortgages, car loans and personal loans.</p></details>
+<details><summary>What is an amortization schedule?</summary><p>It is a month-by-month table showing how each payment splits between interest and principal, and what balance remains. Early payments are mostly interest; over time more of each payment goes to principal. Open the schedule above to see your own, grouped by year.</p></details>
+<details><summary>How much does an extra monthly payment save?</summary><p>Every extra amount goes straight to principal, so future interest is charged on a smaller balance. Enter any extra monthly payment above and LoanLite shows exactly how much interest you save and how many years earlier you finish.</p></details>
+<details><summary>Does this calculator include taxes and insurance?</summary><p>No — it calculates principal and interest only. Property taxes, homeowner insurance, HOA fees and mortgage insurance vary widely, so add those separately for a full housing budget.</p></details>
+<details><summary>Is this loan calculator free and private?</summary><p>Yes. It is completely free with no signup, and every calculation runs locally in your browser. None of your financial numbers are ever uploaded or stored on a server.</p></details>
+</section>
+</main>
+
+<footer>
+<div style="font-weight:700;font-size:14px">More free tools</div>
+<div class="flinks">
+<a href="https://robin0725.github.io/subkit/" target="_blank">SubKit — fix subtitle timing</a>
+<a href="https://robin0725.github.io/foreverqr/" target="_blank">ForeverQR — permanent QR codes</a>
+<a href="https://robin0725.github.io/fillsign/" target="_blank">FillSign — fill &amp; sign PDFs</a>
+<a href="https://robin0725.github.io/shotgloss/" target="_blank">ShotGloss — polish screenshots</a>
+<a href="https://robin0725.github.io/unitswap/" target="_blank">UnitSwap — unit converter</a>
+<a href="https://robin0725.github.io/datediffer/" target="_blank">DateDiffer — date calculator</a>
+<a href="https://robin0725.github.io/agecalc/" target="_blank">AgeCalc — age calculator</a>
+<a href="https://robin0725.github.io/tipsplit/" target="_blank">TipSplit — tip calculator</a>
+<a href="https://robin0725.github.io/invoicemint/" target="_blank">InvoiceMint — invoice maker</a>
+<a href="https://robin0725.github.io/passforge/" target="_blank">PassForge — password generator</a>
+</div>
+<div class="fnote">&copy; 2026 · Runs entirely in your browser. Your files never leave your device.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+function track(n,d){try{window.PFB&&window.PFB.action(n,d);}catch(e){}}
+var amount=document.getElementById('amount'),dp=document.getElementById('dp'),rate=document.getElementById('rate'),
+term=document.getElementById('term'),extra=document.getElementById('extra'),cur=document.getElementById('cur'),
+tYears=document.getElementById('tYears'),tMonths=document.getElementById('tMonths'),errMsg=document.getElementById('errMsg');
+var termUnit='years',trackTimer=null,lastSummary='',tableOpened=false;
+
+function money(n){
+return cur.value+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function money0(n){
+return cur.value+Math.round(n).toLocaleString('en-US');
+}
+
+function monthlyPayment(P,r,n){
+if(r===0)return P/n;
+return P*r/(1-Math.pow(1+r,-n));
+}
+
+/* simulate schedule; returns {rows, months, totalInterest, totalPaid} */
+function simulate(P,r,M,maxN){
+var rows=[],bal=P,ti=0,tp=0,m=0;
+while(bal>0.005&&m<maxN+600){ /* +600 guard against infinite loop */
+m++;
+var im=bal*r;
+var pm=M-im;
+if(pm<=0){return null;} /* payment doesn't cover interest */
+if(pm>bal)pm=bal;
+var pay=pm+im;
+bal-=pm;
+ti+=im;tp+=pay;
+rows.push([m,pay,pm,im,Math.max(bal,0)]);
+}
+return{rows:rows,months:m,totalInterest:ti,totalPaid:tp};
+}
+
+function calc(fire){
+errMsg.textContent='';
+var res=document.getElementById('results');
+var A=parseFloat(amount.value),D=parseFloat(dp.value)||0,R=parseFloat(rate.value),T=parseFloat(term.value),E=parseFloat(extra.value)||0;
+if(isNaN(A)||A<=0){res.style.display='none';errMsg.textContent=isNaN(A)?'Enter a loan amount.':'Loan amount must be greater than zero.';return;}
+if(isNaN(R)||R<0){res.style.display='none';errMsg.textContent='Enter an interest rate (0 or more).';return;}
+if(isNaN(T)||T<1){res.style.display='none';errMsg.textContent='Enter a loan term of at least 1 '+(termUnit==='years'?'year':'month')+'.';return;}
+if(D<0||D>=100){if(D===100){res.style.display='none';errMsg.textContent='A 100% down payment means there is nothing to finance.';return;}D=Math.max(0,Math.min(D,99.99));}
+if(E<0)E=0;
+var n=Math.round(termUnit==='years'?T*12:T);
+var P=A*(1-D/100);
+var r=R/100/12;
+var M=monthlyPayment(P,r,n);
+var base=simulate(P,r,M,n);
+if(!base){res.style.display='none';errMsg.textContent='These numbers never pay off the loan — try a shorter term or lower rate.';return;}
+res.style.display='block';
+
+document.getElementById('payBig').textContent=money(M)+(E>0?' (+'+money(E)+' extra)':'');
+document.getElementById('stPrincipal').textContent=money0(P);
+document.getElementById('stInterest').textContent=money0(base.totalInterest);
+document.getElementById('stTotal').textContent=money0(base.totalPaid);
+document.getElementById('stMonths').textContent=base.months+' ('+(base.months/12).toFixed(1)+' yrs)';
+
+var pPct=base.totalPaid>0?P/base.totalPaid*100:100;
+document.getElementById('barP').style.width=pPct.toFixed(2)+'%';
+document.getElementById('barI').style.width=(100-pPct).toFixed(2)+'%';
+document.getElementById('legP').textContent=pPct.toFixed(1)+'%';
+document.getElementById('legI').textContent=(100-pPct).toFixed(1)+'%';
+
+/* extra payment scenario */
+var extraCard=document.getElementById('extraCard');
+var withExtra=null;
+if(E>0){
+withExtra=simulate(P,r,M+E,n);
+var saved=base.totalInterest-withExtra.totalInterest;
+var mSaved=base.months-withExtra.months;
+var yS=Math.floor(mSaved/12),mS=mSaved%12;
+var when=(yS>0?yS+' year'+(yS===1?'':'s'):'')+(yS>0&&mS>0?' and ':'')+(mS>0?mS+' month'+(mS===1?'':'s'):'')||'0 months';
+extraCard.style.display='block';
+var et=document.getElementById('extraText');
+et.innerHTML='';
+et.appendChild(document.createTextNode('Paying '+money(E)+' extra each month saves '));
+var b1=document.createElement('b');b1.textContent=money0(saved)+' in interest';et.appendChild(b1);
+et.appendChild(document.createTextNode(' and pays the loan off '));
+var b2=document.createElement('b');b2.textContent=when+' earlier';et.appendChild(b2);
+et.appendChild(document.createTextNode(' ('+withExtra.months+' payments instead of '+base.months+').'));
+}else{
+extraCard.style.display='none';
+}
+
+renderSchedule(E>0?withExtra:base,P);
+
+var years=+(n/12).toFixed(1);
+lastSummary='Loan '+money0(P)+(D>0?' (after '+D+'% down)':'')+' at '+R+'% for '+years+' years: monthly payment '+money(M)+', total interest '+money0(base.totalInterest)+', total paid '+money0(base.totalPaid)+'.';
+if(E>0&&withExtra){lastSummary+=' With '+money(E)+' extra/month: save '+money0(base.totalInterest-withExtra.totalInterest)+' interest, done '+(base.months-withExtra.months)+' months earlier.';}
+
+if(fire){
+clearTimeout(trackTimer);
+trackTimer=setTimeout(function(){
+track('calc',{years:years});
+if(E>0)track('extra_payment_used',{});
+},800);
+}
+}
+
+function renderSchedule(sim,P){
+var body=document.getElementById('amortBody');
+body.innerHTML='';
+var rows=sim.rows;
+var byYear={};
+rows.forEach(function(rw){
+var y=Math.ceil(rw[0]/12);
+(byYear[y]=byYear[y]||[]).push(rw);
+});
+Object.keys(byYear).forEach(function(y){
+var yr=byYear[y];
+var yPay=0,yPr=0,yIn=0;
+yr.forEach(function(rw){yPay+=rw[1];yPr+=rw[2];yIn+=rw[3];});
+var det=document.createElement('details');det.className='yr';
+var sum=document.createElement('summary');
+sum.appendChild(document.createTextNode('Year '+y));
+var sp=document.createElement('span');
+sp.textContent='paid '+money0(yPay)+' · interest '+money0(yIn)+' · balance '+money0(yr[yr.length-1][4]);
+sum.appendChild(sp);
+det.appendChild(sum);
+var tbl=document.createElement('table');tbl.className='sched';
+var thead=document.createElement('thead');
+thead.innerHTML='<tr><th>#</th><th>Payment</th><th>Principal</th><th>Interest</th><th>Balance</th></tr>';
+tbl.appendChild(thead);
+var tb=document.createElement('tbody');
+yr.forEach(function(rw){
+var tr=document.createElement('tr');
+[rw[0],money(rw[1]),money(rw[2]),money(rw[3]),money(rw[4])].forEach(function(c){
+var td=document.createElement('td');td.textContent=c;tr.appendChild(td);
+});
+tb.appendChild(tr);
+});
+tbl.appendChild(tb);
+det.appendChild(tbl);
+body.appendChild(det);
+});
+}
+
+document.getElementById('amortBox').addEventListener('toggle',function(){
+if(this.open&&!tableOpened){tableOpened=true;track('table_open',{});}
+});
+
+tYears.addEventListener('click',function(){
+if(termUnit==='years')return;
+termUnit='years';tYears.classList.add('on');tMonths.classList.remove('on');
+term.value=Math.max(1,Math.round((parseFloat(term.value)||0)/12));
+calc(true);
+});
+tMonths.addEventListener('click',function(){
+if(termUnit==='months')return;
+termUnit='months';tMonths.classList.add('on');tYears.classList.remove('on');
+term.value=Math.max(1,Math.round((parseFloat(term.value)||0)*12));
+calc(true);
+});
+[amount,dp,rate,term,extra].forEach(function(el){
+el.addEventListener('input',function(){calc(true);});
+});
+cur.addEventListener('change',function(){calc(false);});
+
+document.getElementById('copyBtn').addEventListener('click',function(){
+if(!lastSummary)return;
+var b=this;
+var done=function(){b.textContent='Copied!';setTimeout(function(){b.textContent='Copy summary';},1400);track('copy',{});};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(lastSummary).then(done,function(){fallbackCopy(lastSummary);done();});}
+else{fallbackCopy(lastSummary);done();}
+});
+function fallbackCopy(t){
+var ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';
+document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();
+}
+
+calc(false);
+})();
+</script>
+
+<script>
+/* PulseFB v1 — embedded friction & feedback tracker. No backend, no cookies, privacy-friendly.
+   Inline this entire script at the end of <body>, replacing the repo placeholder with "Robin0725/loanlite".
+   Key features:
+   - rage-click detection (3+ clicks in same spot within 800ms = user is stuck there)
+   - dead-click detection (click on non-interactive area that changed nothing)
+   - JS error capture
+   - key-action funnel via PFB.action('name', {...})
+   - events kept in localStorage ring buffer (last 600)
+   - rage click -> gentle nudge bar -> prefilled GitHub issue WITH auto-diagnostics attached
+   - floating "Feedback" button -> same prefilled issue
+   - owner dashboard: open page with ?debug=1 to see per-element click counts, rage hotspots, funnel
+*/
+(function () {
+  var REPO = 'Robin0725/loanlite';
+  var KEY = 'pfb_v1';
+  var MAX = 600;
+  var buf = [];
+  try { buf = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { buf = []; }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(buf.slice(-MAX))); } catch (e) {} }
+  function log(type, data) {
+    var ev = { t: Date.now(), type: type };
+    if (data) for (var k in data) ev[k] = data[k];
+    buf.push(ev); save();
+  }
+  function sel(el) {
+    if (!el || el === document || el === document.documentElement) return 'page';
+    var s = (el.tagName || '?').toLowerCase();
+    if (el.id) return s + '#' + el.id;
+    if (el.className && typeof el.className === 'string' && el.className.trim())
+      s += '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.');
+    var txt = (el.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 20);
+    return txt ? s + '"' + txt + '"' : s;
+  }
+
+  log('pageview', { w: innerWidth, h: innerHeight, ref: document.referrer.slice(0, 60) });
+
+  /* clicks + rage + dead */
+  var recent = [];
+  document.addEventListener('click', function (e) {
+    var now = Date.now();
+    var interactive = e.target.closest('button,a,input,select,textarea,label,[role="button"],summary,[contenteditable]');
+    var target = interactive || e.target;
+    log('click', { el: sel(target), x: e.clientX, y: e.clientY });
+
+    recent = recent.filter(function (c) { return now - c.t < 800 && Math.hypot(c.x - e.clientX, c.y - e.clientY) < 30; });
+    recent.push({ t: now, x: e.clientX, y: e.clientY });
+    if (recent.length >= 3) {
+      log('rage', { el: sel(target), x: e.clientX, y: e.clientY, n: recent.length });
+      recent = [];
+      nudge(sel(target));
+    }
+    if (!interactive) {
+      var before = document.body.innerHTML.length;
+      setTimeout(function () {
+        if (Math.abs(document.body.innerHTML.length - before) < 3) log('deadclick', { el: sel(e.target) });
+      }, 600);
+    }
+  }, true);
+
+  window.addEventListener('error', function (e) {
+    log('jserror', { msg: String(e.message || e).slice(0, 140) });
+  });
+
+  /* public API: PFB.action('compress_done', {kb: 120}) */
+  window.PFB = {
+    action: function (name, data) { var d = data || {}; d.name = name; log('action', d); },
+    log: log
+  };
+
+  /* prefilled GitHub issue = feedback channel (works on any device, no backend) */
+  function openIssue(title) {
+    var lines = buf.slice(-25).map(function (e) { return JSON.stringify(e); }).join('\n');
+    var body = 'What were you trying to do?\n\n(write here)\n\n---\nAuto-diagnostics (recent events):\n```\n' + lines + '\n```';
+    var url = 'https://github.com/' + REPO + '/issues/new?title=' +
+      encodeURIComponent('[feedback] ' + title) + '&body=' + encodeURIComponent(body).slice(0, 6000);
+    window.open(url, '_blank');
+  }
+
+  /* rage nudge bar */
+  var nudged = false;
+  function nudge(el) {
+    if (nudged) return; nudged = true;
+    log('nudge_shown', { el: el });
+    var bar = document.createElement('div');
+    bar.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#1a2235;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:99999;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw';
+    bar.innerHTML = 'Something not working there? <button style="background:#7c3aed;color:#fff;border:0;padding:6px 12px;border-radius:8px;cursor:pointer;font-size:13px">Tell us</button><button style="background:none;border:0;color:#9aa3b8;cursor:pointer;font-size:13px">Dismiss</button>';
+    var btns = bar.querySelectorAll('button');
+    btns[0].onclick = function () { log('nudge_report', { el: el }); openIssue('Stuck on: ' + el); bar.remove(); };
+    btns[1].onclick = function () { log('nudge_dismiss', { el: el }); bar.remove(); };
+    document.body.appendChild(bar);
+    setTimeout(function () { if (bar.parentNode) bar.remove(); }, 15000);
+  }
+
+  /* floating feedback button */
+  var fb = document.createElement('button');
+  fb.textContent = '💬 Feedback';
+  fb.setAttribute('aria-label', 'Send feedback');
+  fb.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:99998;background:#fff;border:1px solid #dee4f0;border-radius:99px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 4px 14px rgba(20,30,60,.12);color:#1a2235';
+  fb.onclick = function () { log('feedback_open', {}); openIssue('User feedback'); };
+  document.body.appendChild(fb);
+
+  /* ?debug=1 owner dashboard */
+  if (/[?&]debug=1/.test(location.search)) {
+    var agg = { pageview: 0, click: {}, rage: {}, deadclick: {}, jserror: {}, action: {} };
+    buf.forEach(function (e) {
+      if (e.type === 'pageview') agg.pageview++;
+      else if (e.type === 'click') agg.click[e.el] = (agg.click[e.el] || 0) + 1;
+      else if (e.type === 'rage') agg.rage[e.el] = (agg.rage[e.el] || 0) + 1;
+      else if (e.type === 'deadclick') agg.deadclick[e.el] = (agg.deadclick[e.el] || 0) + 1;
+      else if (e.type === 'jserror') agg.jserror[e.msg] = (agg.jserror[e.msg] || 0) + 1;
+      else if (e.type === 'action') agg.action[e.name] = (agg.action[e.name] || 0) + 1;
+    });
+    function rows(obj, color) {
+      return Object.keys(obj).sort(function (a, b) { return obj[b] - obj[a]; }).slice(0, 12)
+        .map(function (k) { return '<tr><td style="padding:3px 8px;color:' + (color || '#1a2235') + '">' + k.replace(/</g, '&lt;') + '</td><td style="padding:3px 8px;text-align:right;font-weight:700">' + obj[k] + '</td></tr>'; }).join('') || '<tr><td style="padding:3px 8px;color:#9aa3b8">none</td></tr>';
+    }
+    var panel = document.createElement('div');
+    panel.style.cssText = 'position:fixed;top:10px;right:10px;width:340px;max-height:86vh;overflow:auto;background:#fff;border:1px solid #dee4f0;border-radius:14px;box-shadow:0 12px 40px rgba(20,30,60,.2);z-index:100000;font-size:12px;padding:14px;color:#1a2235;font-family:ui-monospace,Menlo,monospace';
+    panel.innerHTML =
+      '<div style="font-weight:800;font-size:14px;margin-bottom:8px">PulseFB — this device (' + buf.length + ' events, ' + agg.pageview + ' visits)</div>' +
+      '<div style="font-weight:700;color:#dc2626;margin-top:8px">🔥 Rage clicks (problem spots)</div><table>' + rows(agg.rage, '#dc2626') + '</table>' +
+      '<div style="font-weight:700;color:#d97706;margin-top:8px">💀 Dead clicks</div><table>' + rows(agg.deadclick, '#d97706') + '</table>' +
+      '<div style="font-weight:700;margin-top:8px">🖱 Top clicked</div><table>' + rows(agg.click) + '</table>' +
+      '<div style="font-weight:700;margin-top:8px">⚡ Key actions</div><table>' + rows(agg.action, '#16a34a') + '</table>' +
+      '<div style="font-weight:700;color:#dc2626;margin-top:8px">🐞 JS errors</div><table>' + rows(agg.jserror, '#dc2626') + '</table>' +
+      '<div style="margin-top:10px;display:flex;gap:8px">' +
+      '<button id="pfbExp" style="flex:1;padding:6px;border:1px solid #dee4f0;border-radius:8px;background:#f5f7fb;cursor:pointer">Export JSON</button>' +
+      '<button id="pfbClr" style="flex:1;padding:6px;border:1px solid #dee4f0;border-radius:8px;background:#f5f7fb;cursor:pointer">Clear</button></div>';
+    document.body.appendChild(panel);
+    panel.querySelector('#pfbExp').onclick = function () {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(buf, null, 1)], { type: 'application/json' }));
+      a.download = 'pulsefb-events.json'; a.click();
+    };
+    panel.querySelector('#pfbClr').onclick = function () { localStorage.removeItem(KEY); location.reload(); };
+  }
+})();
+</script>
+</body>
+</html>
